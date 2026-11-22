@@ -1,7 +1,9 @@
-#ifndef VERSION_HPP
-#define VERSION_HPP
+#pragma once
+
 #include <string>
-namespace uincampus {
-    std::string get_version();
-}
-#endif
+
+namespace uin {
+
+std::string version();
+
+} // namespace uin

@@ -1,60 +1,45 @@
+#include "uincampus/calculs.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/saisie.hpp"
 #include "uincampus/version.hpp"
-#include <array>
-#include <cmath>
+#include <cstdlib>
 #include <format>
 #include <print>
 #include <string>
+#include <string_view>
 #include <vector>
-int main() {
-  std::println("UIN-Campus {} - Statistiques d'une serie de notes\n", uincampus::get_version());
-  const std::string ue  = uin::LireTexte("Nom de l'UE : ");
-  const int nbEtudiants = uin::LireEntier("Nombre d'etudiants (1 à 200) : ", 1, 200);
-  std::vector<double> notes{};
-  for (int i{1}; i <=nbEtudiants; ++i) {
-      notes.push_back(uin::LireNote(std::format(" Note {} : ", i)));
-  }
-  // --- Calculs ---
-  double min{notes[0]};
-  double max{notes[0]};
-  double somme{0.0};
-  int admis{0};
-  std::array<int, 5> compteurs{0, 0, 0, 0, 0,};
-  for (double n : notes) { 
-      if (n < min) { 
-         min = n;
-      }
-      if (n > max) {
-         max = n;
-      }
-      somme += n;
-      if (n >= uin::seuilValidation) {
-         ++admis;
-      }
-      const auto mention = uin::mentionPour(n);
-      compteurs[static_cast<std::size_t>(mention)]++;
-  }
-  const double moyenne{static_cast<double>(somme) / static_cast<double>(notes.size())};
-  double sommeCarres{0.0};
-  for (double n : notes) { 
-      const double ecart{n - moyenne};
-      sommeCarres += ecart * ecart;
-  }
-  const double ecartType{std::sqrt(sommeCarres / static_cast<double>(notes.size()))};
-  const double pourcentAdmis{100.0 * static_cast<double>(admis) / static_cast<double>(notes.size())};
-  // --- Affichage comme l'enonce ---
-  std::println("\nStatiques - {} ({} etudiants)", ue, notes.size());
-  std::println("\n{:-<40}", "");
-  std::println("{:<15} : {:>6.2f}", "Note minimale", min);
-  std::println("{:<15} : {:>6.2f}", "Note maximale", max);
-  std::println("{:<15} : {:>6.2f}", "Moyenne", moyenne);
-  std::println("{:<15} : {:>6.2f}", "Ecart-type", ecartType);
-  std::println("{:<15} : {} ({:.1f} %)", "Admis", admis,pourcentAdmis);
-  std::println("\nRepartition par mention");
-  const std::array<std::string, 5> noms{"Ajourne", "Passable", "Assez bien", "Bien", "Tres bien"};
-  for (std::size_t i{0}; i < noms.size(); ++i) {
-      std::println("{:<12} {} ({})", noms[i], std::string(static_cast<std::size_t>(compteurs[i]), '*'), compteurs[i]);
-  }
-  return 0;
+namespace {
+void afficherLigne(std::string_view libelle, std::string_view valeur)
+{
+std::println("{:<24}{:>20}", libelle, valeur);
+}
+} // namespace
+int main(int argc, char* argv[])
+{
+if (argc > 1 && std::string_view{argv[1]} == "‐‐version") {
+std::println("uin‐campus {}", uin::version());
+return EXIT_SUCCESS;
+}
+std::println("UIN‐Campus {} — Relevé d'un étudiant\n", uin::version());const std::string nom = uin::LireTexte("Nom de l'étudiant : ");
+const int nbUE = uin::LireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
+std::vector<double> notes;
+std::vector<double> coefficients;
+for (int i{1}; i <= nbUE; ++i) {
+notes.push_back(uin::LireNote(std::format(" Note de l'UE {} : ", i)));
+coefficients.push_back(
+static_cast<double>(uin::LireEntier(std::format(" Coefficient de l'UE {} : ", i), 1, 10)));
+}
+const double moyenneGenerale = uin::arrondir(uin::moyenne(notes, coefficients));
+const auto [mini, maxi, moyenneSimple, ecartType] = uin::calculerStatistiques(notes);
+const int validees = uin::compterValidees(notes);
+std::println("\n{:‐<44}", "");
+afficherLigne("Étudiant", nom);
+afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
+afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
+afficherLigne("Note min / max", std::format("{:.2f} / {:.2f}", mini, maxi));
+afficherLigne("Écart‐type", std::format("{:.2f}", ecartType));
+afficherLigne("UE validées", std::format("{} / {}", validees, nbUE));
+afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
+std::println("{:‐<44}", "");
+return EXIT_SUCCESS;
 }
