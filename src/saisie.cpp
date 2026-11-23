@@ -8,93 +8,85 @@ namespace uin {
 namespace {
 
 struct EntierLu {
-    bool valide{false};
-    int valeur{0};
+  bool valide{false};
+  int valeur{0};
 };
 
 struct ReelLu {
-    bool valide{false};
-    double valeur{0.0};
+  bool valide{false};
+  double valeur{0.0};
 };
 
-std::string lireLigne(std::string_view invite)
-{
-    std::cout << invite;
-    std::string ligne;
-    std::getline(std::cin, ligne);
-    return ligne;
+std::string lireLigne(std::string_view invite) {
+  std::cout << invite;
+  std::string ligne;
+  std::getline(std::cin, ligne);
+  return ligne;
 }
 
-[[nodiscard]] EntierLu versEntier(const std::string& texte)
-{
-    std::istringstream flux{texte};
-    int valeur{};
-    char reste{};
+[[nodiscard]] EntierLu versEntier(const std::string &texte) {
+  std::istringstream flux{texte};
+  int valeur{};
+  char reste{};
 
-    const bool valide = (flux >> valeur) && !(flux >> reste);
+  const bool valide = (flux >> valeur) && !(flux >> reste);
 
-    return {valide, valeur};
+  return {valide, valeur};
 }
 
-[[nodiscard]] ReelLu versReel(std::string texte)
-{
-    for (char& c : texte) {
-        if (c == ',') {
-            c = '.';
-        }
+[[nodiscard]] ReelLu versReel(std::string texte) {
+  for (char &c : texte) {
+    if (c == ',') {
+      c = '.';
     }
+  }
 
-    std::istringstream flux{texte};
-    double valeur{};
-    char reste{};
+  std::istringstream flux{texte};
+  double valeur{};
+  char reste{};
 
-    const bool valide = (flux >> valeur) && !(flux >> reste);
+  const bool valide = (flux >> valeur) && !(flux >> reste);
 
-    return {valide, valeur};
+  return {valide, valeur};
 }
 
 } // namespace
 
-std::string LireTexte(std::string_view invite)
-{
-    return lireLigne(invite);
+std::string LireTexte(std::string_view invite) { return lireLigne(invite); }
+
+int LireEntier(std::string_view invite, int min, int max) {
+  while (std::cin) {
+    const auto [valide, valeur] = versEntier(lireLigne(invite));
+
+    if (!valide) {
+      std::cout << "\nSaisie invalide : entrez un nombre entier.\n";
+    } else if (valeur < min || valeur > max) {
+      std::cout << "\nLa valeur doit être comprise entre " << min << " et "
+                << max << ".\n";
+    } else {
+      return valeur;
+    }
+  }
+
+  return min;
 }
 
-int LireEntier(std::string_view invite, int min, int max)
-{
-    while (std::cin) {
-        const auto [valide, valeur] = versEntier(lireLigne(invite));
+double LireNote(std::string_view invite) {
+  while (std::cin) {
+    const auto [valide, note] = versReel(lireLigne(invite));
 
-        if (!valide) {
-            std::cout << "\nSaisie invalide : entrez un nombre entier.\n";
-        } else if (valeur < min || valeur > max) {
-            std::cout << "\nLa valeur doit être comprise entre "
-                      << min << " et " << max << ".\n";
-        } else {
-            return valeur;
-        }
+    if (!valide) {
+      std::cout << "\nSaisie invalide : entrez un nombre "
+                   "(ex. 12.5 ou 12,5).\n";
+    } else if (!estNoteValide(note)) {
+      std::cout << "\nLa note doit être comprise entre " << noteMin << " et "
+                << noteMax << ".\n";
+    } else {
+      return note;
     }
+  }
 
-    return min;
-}
-
-double LireNote(std::string_view invite)
-{
-    while (std::cin) {
-        const auto [valide, note] = versReel(lireLigne(invite));
-
-        if (!valide) {
-            std::cout << "\nSaisie invalide : entrez un nombre "
-                         "(ex. 12.5 ou 12,5).\n";
-        } else if (!estNoteValide(note)) {
-            std::cout << "\nLa note doit être comprise entre "
-                      << noteMin << " et " << noteMax << ".\n";
-        } else {
-            return note;
-        }
-    }
-
-    return noteMin;
+  return noteMin;
 }
 
 } // namespace uin
