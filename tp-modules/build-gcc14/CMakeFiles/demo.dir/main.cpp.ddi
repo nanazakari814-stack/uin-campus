@@ -1,0 +1,14 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/demo.dir/main.cpp.o",
+"requires": [
+{
+"logical-name": "uin.regles"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

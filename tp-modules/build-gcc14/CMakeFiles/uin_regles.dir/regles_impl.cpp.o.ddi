@@ -1,0 +1,14 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/uin_regles.dir/regles_impl.cpp.o",
+"requires": [
+{
+"logical-name": "uin.regles"
+}
+]
+}
+],
+"version": 0,
+"revision": 0
+}

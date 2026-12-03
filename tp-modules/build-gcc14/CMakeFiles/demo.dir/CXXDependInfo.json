@@ -1,0 +1,21 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "",
+	"cxx-modules" : {},
+	"dir-cur-bld" : "/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14",
+	"dir-cur-src" : "/home/nana-haouaou/Bureau/uin-campus/tp-modules",
+	"dir-top-bld" : "/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14",
+	"dir-top-src" : "/home/nana-haouaou/Bureau/uin-campus/tp-modules",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : [],
+	"language" : "CXX",
+	"linked-target-dirs" : 
+	[
+		"/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/uin_regles.dir"
+	],
+	"module-dir" : "/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/demo.dir"
+}

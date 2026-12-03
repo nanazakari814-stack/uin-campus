@@ -1,7 +1,4 @@
-#include "uincampus/calculs.hpp"
-#include "uincampus/regles.hpp"
-#include "uincampus/saisie.hpp"
-#include "uincampus/version.hpp"
+#include "uincampus/uincampus.hpp"
 
 #include <cstddef>
 #include <cstdlib>
@@ -19,9 +16,9 @@ void afficherLigne(std::string_view libelle, std::string_view valeur) {
 }
 
 void afficherAide() {
-  std::println("Utilisation : uin-campus [option]");
+  std::println("Usage : uin-campus [--version] [--aide]");
   std::println("Options disponibles :");
-  std::println("  --version   Affiche la version du programme");
+  std::println("  --version   Affiche les informations de construction");
   std::println("  --aide      Affiche cette aide");
 }
 
@@ -35,7 +32,7 @@ int main(int argc, char *argv[]) {
     const std::string_view option{options[0]};
 
     if (option == "--version") {
-      std::println("uin-campus {}", uin::version());
+      std::println("{}", uin::informationsConstruction());
       return EXIT_SUCCESS;
     }
 
@@ -79,17 +76,11 @@ int main(int argc, char *argv[]) {
   std::println("\n{:‐<44}", "");
 
   afficherLigne("Étudiant", nom);
-
   afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
-
   afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
-
   afficherLigne("Note min / max", std::format("{:.2f} / {:.2f}", mini, maxi));
-
   afficherLigne("Écart-type", std::format("{:.2f}", ecartType));
-
   afficherLigne("UE validées", std::format("{} / {}", validees, nbUE));
-
   afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
 
   std::println("{:‐<44}", "");

@@ -1,0 +1,6 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/uin_regles.dir/regles_impl.cpp.o: dyndep | CMakeFiles/uin_regles.dir/uin.regles.gcm
+
+build CMakeFiles/uin_regles.dir/regles.cppm.o | CMakeFiles/uin_regles.dir/uin.regles.gcm: dyndep
+  restat = 1
+

@@ -33,7 +33,7 @@ double moyenne(std::span<const double> notes,
 
   return sommePonderee / sommeCoefficients;
 }
-
+// Test de recompilation C.3
 Statistiques calculerStatistiques(std::span<const double> notes) {
   assert(!notes.empty() && "calculerStatistiques() : aucune note");
 

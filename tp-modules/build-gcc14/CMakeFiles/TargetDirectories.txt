@@ -1,0 +1,4 @@
+/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/uin_regles.dir
+/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/demo.dir
+/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/edit_cache.dir
+/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/rebuild_cache.dir

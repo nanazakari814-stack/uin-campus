@@ -1,19 +1,40 @@
 {
-    "version":3,
-    "cmakeMinimumRequired":{
-        "major":3,
-        "minor":15,
-        "patch":0
-},
-"configurePresets":[
-    {
-        "name":"debug",
-        "displayName":"Debug preset",
-        "generator":"Ninja",
-        "binaryDir":"${sourceDir}/build/debug",
-        "cacheVariables":{
-            "CMAKE_BUILD_TYPE":"Debug"
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "debug",
+            "displayName": "Debug preset",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release",
+            "displayName": "Release preset",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+                "CMAKE_C_COMPILER": "/usr/bin/gcc-14"
+            }
         }
-    }
-  ]
+    ],
+    "buildPresets": [
+        {
+            "name": "debug",
+            "configurePreset": "debug"
+        },
+        {
+            "name": "release",
+            "configurePreset": "release"
+        }
+    ]
 }

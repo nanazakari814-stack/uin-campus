@@ -18,3 +18,4 @@ constexpr bool estNoteValide(double note) {
 Mention mentionPour(double moyenne);
 std::string_view libelle(Mention mention);
 } // namespace uin
+// Test de recompilation C.3

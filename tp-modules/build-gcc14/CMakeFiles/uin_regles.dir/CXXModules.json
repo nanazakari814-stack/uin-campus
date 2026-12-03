@@ -1,0 +1,19 @@
+{
+	"modules" : 
+	{
+		"uin.regles" : 
+		{
+			"bmi" : "/home/nana-haouaou/Bureau/uin-campus/tp-modules/build-gcc14/CMakeFiles/uin_regles.dir/uin.regles.gcm",
+			"is-private" : false
+		}
+	},
+	"references" : 
+	{
+		"uin.regles" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/uin_regles.dir/uin.regles.gcm"
+		}
+	},
+	"usages" : {}
+}

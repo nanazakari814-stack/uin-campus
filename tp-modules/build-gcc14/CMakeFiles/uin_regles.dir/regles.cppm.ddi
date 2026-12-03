@@ -1,0 +1,17 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/uin_regles.dir/regles.cppm.o",
+"provides": [
+{
+"logical-name": "uin.regles",
+"is-interface": true
+}
+],
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

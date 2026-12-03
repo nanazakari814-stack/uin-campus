@@ -1,0 +1,12 @@
+{
+	"modules" : {},
+	"references" : 
+	{
+		"uin.regles" : 
+		{
+			"lookup-method" : "by-name",
+			"path" : "CMakeFiles/uin_regles.dir/uin.regles.gcm"
+		}
+	},
+	"usages" : {}
+}
