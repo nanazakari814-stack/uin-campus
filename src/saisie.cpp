@@ -5,6 +5,7 @@
 #include <sstream>
 
 namespace uin {
+
 namespace {
 
 struct EntierLu {
@@ -52,9 +53,9 @@ std::string lireLigne(std::string_view invite) {
 
 } // namespace
 
-std::string LireTexte(std::string_view invite) { return lireLigne(invite); }
+std::string lireTexte(std::string_view invite) { return lireLigne(invite); }
 
-int LireEntier(std::string_view invite, int min, int max) {
+int lireEntier(std::string_view invite, int min, int max) {
   while (std::cin) {
     const auto [valide, valeur] = versEntier(lireLigne(invite));
 
@@ -71,7 +72,7 @@ int LireEntier(std::string_view invite, int min, int max) {
   return min;
 }
 
-double LireNote(std::string_view invite) {
+double lireNote(std::string_view invite) {
   while (std::cin) {
     const auto [valide, note] = versReel(lireLigne(invite));
 
@@ -87,6 +88,21 @@ double LireNote(std::string_view invite) {
   }
 
   return noteMin;
+}
+
+std::string lireTexteNonVide(std::string_view invite) {
+  while (std::cin) {
+    std::string ligne = lireLigne(invite);
+
+    if (ligne.find_first_not_of(" \t") != std::string::npos) {
+      return ligne;
+    }
+
+    std::cout << " Ce champ est obligatoire.\n";
+  }
+
+  return {};
+  // fin d'entrée : le constructeur appelant lèvera une exception
 }
 
 } // namespace uin

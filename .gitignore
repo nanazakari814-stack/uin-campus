@@ -1,1 +1,24 @@
+# Dossiers de compilation
 build/
+**/build*/
+cmake-build-*/
+
+# Fichiers objets et bibliothèques
+*.o
+*.a
+*.so
+*.so.*
+
+# Exécutables de démonstration
+demo
+demo-dynamique
+demo-statique
+uin-campus
+
+# Fichiers générés par CMake et Ninja
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+.ninja_deps
+.ninja_log
