@@ -16,6 +16,13 @@ struct Traceur {
         std::println("copie de {}", nom_);
     }
 
+    Traceur(Traceur&& autre) noexcept
+        : nom_{std::move(autre.nom_)}
+    {
+        autre.nom_ = "(déplacé)";
+        std::println(" ~ déplacement : {}", nom_);
+    }
+
     ~Traceur() {
         std::println("- destruction de {}", nom_);
     }
@@ -26,9 +33,7 @@ struct Traceur {
 int main() {
     std::vector<Traceur> v;
 
-    v.reserve(3);
-
-    v.emplace_back("A");
-    v.emplace_back("B");
-    v.emplace_back("C");
+    v.push_back(Traceur{"A"});
+    v.push_back(Traceur{"B"});
+    v.push_back(Traceur{"C"});
 }

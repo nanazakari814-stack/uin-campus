@@ -30,6 +30,8 @@ public:
 
   Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
+  // Destructeur temporaire pour l'expérience du TP9.
+
   [[nodiscard]] const std::string &matricule() const {
     return identite_.matricule;
   }
@@ -40,7 +42,7 @@ public:
 
   [[nodiscard]] std::string nomComplet() const;
 
-  void enregistrerResultat(const UE &ue, Note note);
+  void enregistrerResultat(UE ue, Note note);
 
   [[nodiscard]] const std::vector<ResultatUE> &resultats() const {
     return resultats_;

@@ -37,3 +37,28 @@ endif()
 # Sous-projets
 add_subdirectory(src)
 add_subdirectory(app)
+# Tests du TP9
+enable_testing()
+
+add_executable(test_tableau_notes
+    tests/test_tableau_notes.cpp
+)
+
+target_link_libraries(test_tableau_notes
+    PRIVATE
+        uin::core
+)
+
+add_test(
+    NAME test_tableau_notes
+    COMMAND test_tableau_notes
+)
+# Mesures de performances du TP9
+add_executable(mesures_tableau_notes
+    tests/mesures_tableau_notes.cpp
+)
+
+target_link_libraries(mesures_tableau_notes
+    PRIVATE
+        uin::core
+)

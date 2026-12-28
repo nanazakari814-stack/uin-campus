@@ -15,6 +15,8 @@ add_library(uincampus_core
     note.cpp
     ue.cpp
     etudiant.cpp
+    tableau_notes.cpp
+    promotion.cpp
 )
 
 # Alias de la bibliothèque
