@@ -2,6 +2,7 @@
 
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
+#include "uincampus/personne.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
 
@@ -11,7 +12,7 @@
 
 namespace uin {
 
-/// Identité civile d'un étudiant.
+/// Identité utilisée pour construire un étudiant.
 struct Identite {
   Matricule matricule;
   std::string nom;
@@ -25,23 +26,13 @@ struct ResultatUE {
 };
 
 /// Étudiant inscrit à l'UIN.
-class Etudiant {
+class Etudiant : public Personne {
 public:
   explicit Etudiant(Identite identite);
 
   Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
-  // Destructeur temporaire pour l'expérience du TP9.
-
-  [[nodiscard]] const Matricule &matricule() const {
-    return identite_.matricule;
-  }
-
-  [[nodiscard]] const std::string &nom() const { return identite_.nom; }
-
-  [[nodiscard]] const std::string &prenom() const { return identite_.prenom; }
-
-  [[nodiscard]] std::string nomComplet() const;
+  [[nodiscard]] const Matricule &matricule() const { return matricule_; }
 
   void enregistrerResultat(UE ue, Note note);
 
@@ -59,11 +50,10 @@ public:
 
   [[nodiscard]] Mention mention() const;
 
-  // Retourne le meilleur résultat de l'étudiant.
   [[nodiscard]] const ResultatUE &meilleurResultat() const;
 
 private:
-  Identite identite_;
+  Matricule matricule_;
   std::vector<ResultatUE> resultats_;
 };
 

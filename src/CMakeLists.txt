@@ -20,6 +20,9 @@ add_library(uincampus_core
     examen.cpp
     matricule.cpp
     matrice.cpp
+    personne.cpp
+    enseignant.cpp
+    administratif.cpp
 )
 
 # Alias de la bibliothèque

@@ -71,7 +71,34 @@ saisirMatricule(uin::Matricule::Generateur &generateur) {
   }
 }
 
-void afficherReleve(const uin::Etudiant &etudiant) {
+// TP12 : Saisie de l'état civil d'une personne.
+[[nodiscard]] uin::EtatCivil saisirEtatCivil() {
+  return {
+      .nom = uin::lireTexteNonVide(" Nom : "),
+      .prenom = uin::lireTexteNonVide(" Prénom : "),
+  };
+}
+
+// TP12 : Saisie du grade de l'enseignant.
+[[nodiscard]] uin::Grade saisirGrade() {
+  std::println(" 1. Assistant");
+  std::println(" 2. Maître-assistant");
+  std::println(" 3. Maître de conférences");
+  std::println(" 4. Professeur");
+
+  return static_cast<uin::Grade>(uin::lireEntier(" Grade (1 à 4) : ", 1, 4) -
+                                 1);
+}
+
+// TP12 : Affichage d'une personne signataire.
+void afficherSignataire(std::string_view role, const uin::Personne &personne) {
+  std::println("{:<26}{}", role, personne.nomComplet());
+}
+
+// TP12 : Le relevé reçoit maintenant le responsable et l'agent.
+void afficherReleve(const uin::Etudiant &etudiant,
+                    const uin::Enseignant &responsable,
+                    const uin::Administratif &agent) {
   std::println("\n{:=<72}", "");
   std::println("Relevé de notes — {} ({})", etudiant.nomComplet(),
                etudiant.matricule());
@@ -101,11 +128,19 @@ void afficherReleve(const uin::Etudiant &etudiant) {
     std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(),
                  meilleur.note);
   }
+
+  std::println("{:-<72}", "");
+  afficherSignataire("Visa du responsable :", responsable);
+  afficherSignataire("Établi par :", agent);
 }
 
-void afficherClassement(const uin::Promotion &promotion) {
+// TP12 : Le classement affiche également le responsable pédagogique.
+void afficherClassement(const uin::Promotion &promotion,
+                        const uin::Enseignant &responsable) {
   std::println("\n{:=<72}", "");
   std::println("CLASSEMENT — {}", promotion.nom());
+  std::println("Responsable : {} ({})", responsable.nomComplet(),
+               responsable.grade());
   std::println("{:=<72}", "");
 
   const auto classement = promotion.classement();
@@ -247,6 +282,21 @@ int main(int argc, char *argv[]) {
 
     uin::Promotion promotion{nomPromotion};
 
+    // TP12 : Création du responsable pédagogique.
+    std::println("\n===== RESPONSABLE PÉDAGOGIQUE =====");
+
+    uin::EtatCivil etatCivilResponsable = saisirEtatCivil();
+    const uin::Grade grade = saisirGrade();
+
+    const uin::Enseignant responsable{std::move(etatCivilResponsable), grade,
+                                      uin::lireTexteNonVide(" Spécialité : ")};
+
+    // TP12 : Création de l'agent de scolarité.
+    std::println("\n===== AGENT DE SCOLARITÉ =====");
+
+    const uin::Administratif agent{saisirEtatCivil(), "Scolarité",
+                                   uin::lireTexteNonVide(" Fonction : ")};
+
     uin::Matricule::Generateur generateur{2026};
 
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
@@ -292,11 +342,13 @@ int main(int argc, char *argv[]) {
 
     std::println("\nNombre d'étudiants inscrits : {}", promotion.effectif());
 
+    // TP12 : Transmission du responsable et de l'agent aux relevés.
     for (const uin::Etudiant &etudiant : promotion.etudiants()) {
-      afficherReleve(etudiant);
+      afficherReleve(etudiant, responsable, agent);
     }
 
-    afficherClassement(promotion);
+    // TP12 : Transmission du responsable au classement.
+    afficherClassement(promotion, responsable);
 
     testerPlanningExamens();
     testerMatrices();
