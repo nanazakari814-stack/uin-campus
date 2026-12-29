@@ -1,6 +1,7 @@
 #include "uincampus/matricule.hpp"
 
 #include <format>
+#include <ostream>
 #include <stdexcept>
 #include <utility>
 
@@ -79,6 +80,11 @@ Matricule Matricule::Generateur::prochain() {
 
   return Matricule{
       std::format("{}-{:04}-{:03}", prefixe, annee_, dernierNumero_)};
+}
+
+// Affichage d'un matricule avec std::cout.
+std::ostream &operator<<(std::ostream &flux, const Matricule &m) {
+  return flux << m.texte_;
 }
 
 } // namespace uin

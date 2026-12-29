@@ -1,8 +1,10 @@
 #include "uincampus/uincampus.hpp"
 
+#include <cassert>
 #include <cstdlib>
 #include <exception>
 #include <format>
+#include <iostream>
 #include <print>
 #include <span>
 #include <stdexcept>
@@ -54,7 +56,7 @@ saisirMatricule(uin::Matricule::Generateur &generateur) {
     if (saisie.empty()) {
       uin::Matricule attribue = generateur.prochain();
 
-      std::println("Matricule attribué : {}", attribue.texte());
+      std::println("Matricule attribué : {}", attribue);
 
       return attribue;
     }
@@ -82,16 +84,22 @@ void afficherReleve(const uin::Etudiant &etudiant) {
 
   for (const auto &[ue, note] : etudiant.resultats()) {
     std::println("{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}", ue.code(),
-                 ue.intitule(), ue.coefficient(), ue.credits(), note.valeur(),
+                 ue.intitule(), ue.coefficient(), ue.credits(), note,
                  note.estValidante() ? "Validée" : "Non validée");
   }
 
   std::println("{:-<72}", "");
 
   if (etudiant.aDesResultats()) {
-    std::println("Moyenne : {:.2f}\nCrédits : {} / {}\nMention : {}",
-                 uin::arrondir(etudiant.moyenne()), etudiant.creditsObtenus(),
-                 etudiant.creditsInscrits(), uin::libelle(etudiant.mention()));
+    const auto &meilleur = etudiant.meilleurResultat();
+
+    std::println("Moyenne : {:.2f}", uin::arrondir(etudiant.moyenne()));
+    std::println("Crédits : {} / {}", etudiant.creditsObtenus(),
+                 etudiant.creditsInscrits());
+    std::println("Mention : {}", etudiant.mention());
+
+    std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(),
+                 meilleur.note);
   }
 }
 
@@ -110,8 +118,7 @@ void afficherClassement(const uin::Promotion &promotion) {
   for (const auto &[rang, etudiant] : classement) {
     std::println("{}. {} ({}) — Moyenne : {:.2f} — Mention : {}", rang,
                  etudiant->nomComplet(), etudiant->matricule(),
-                 uin::arrondir(etudiant->moyenne()),
-                 uin::libelle(etudiant->mention()));
+                 uin::arrondir(etudiant->moyenne()), etudiant->mention());
   }
 }
 
@@ -134,7 +141,48 @@ void afficherClassement(const uin::Promotion &promotion) {
                  static_cast<double>(coefficient)};
 }
 
-// TP10 : Planning des examens
+// Vérification du littéral personnalisé _note.
+void testerLitteralNote() {
+  using namespace uin::litteraux;
+
+  assert(14.5_note < 16_note);
+
+  std::println("\nTest du littéral _note :");
+  std::println("14.5_note < 16_note : OK");
+}
+
+// TP11 : Manipulation des matrices.
+void testerMatrices() {
+  std::println("\n========== TP11 : MATRICES ==========");
+
+  const Matrice notes{
+      {12.0, 15.0, 9.0},
+      {14.0, 11.0, 16.0},
+      {8.0, 10.0, 12.0},
+      {17.0, 13.5, 15.0},
+  };
+
+  const Matrice coefficients{
+      {4.0},
+      {3.0},
+      {2.0},
+  };
+
+  constexpr double sommeCoefficients = 4.0 + 3.0 + 2.0;
+
+  const Matrice moyennes = (notes * coefficients) * (1.0 / sommeCoefficients);
+
+  std::println("Notes des étudiants :");
+  std::cout << notes;
+
+  std::println("\nCoefficients :");
+  std::cout << coefficients;
+
+  std::println("\nMoyennes pondérées :");
+  std::cout << moyennes;
+}
+
+// TP10 : Planning des examens.
 void testerPlanningExamens() {
   std::println("\n========== PLANNING DES EXAMENS ==========");
 
@@ -199,7 +247,6 @@ int main(int argc, char *argv[]) {
 
     uin::Promotion promotion{nomPromotion};
 
-    // Générateur explicite de matricules pour l'année 2026.
     uin::Matricule::Generateur generateur{2026};
 
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
@@ -252,6 +299,8 @@ int main(int argc, char *argv[]) {
     afficherClassement(promotion);
 
     testerPlanningExamens();
+    testerMatrices();
+    testerLitteralNote();
 
   } catch (const std::exception &e) {
     std::println(stderr, "Erreur : {}", e.what());

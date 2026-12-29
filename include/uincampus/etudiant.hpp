@@ -33,8 +33,8 @@ public:
 
   // Destructeur temporaire pour l'expérience du TP9.
 
-  [[nodiscard]] const std::string &matricule() const {
-    return identite_.matricule.texte();
+  [[nodiscard]] const Matricule &matricule() const {
+    return identite_.matricule;
   }
 
   [[nodiscard]] const std::string &nom() const { return identite_.nom; }
@@ -58,6 +58,9 @@ public:
   [[nodiscard]] int creditsInscrits() const;
 
   [[nodiscard]] Mention mention() const;
+
+  // Retourne le meilleur résultat de l'étudiant.
+  [[nodiscard]] const ResultatUE &meilleurResultat() const;
 
 private:
   Identite identite_;

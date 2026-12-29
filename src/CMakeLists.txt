@@ -19,6 +19,7 @@ add_library(uincampus_core
     promotion.cpp
     examen.cpp
     matricule.cpp
+    matrice.cpp
 )
 
 # Alias de la bibliothèque

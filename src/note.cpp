@@ -1,6 +1,7 @@
 #include "uincampus/note.hpp"
 
 #include <format>
+#include <ostream>
 #include <stdexcept>
 
 namespace uin {
@@ -20,5 +21,23 @@ Note Note::depuisBareme(double valeur, double bareme) {
 
   return Note{valeur * noteMax / bareme};
 }
+
+// Affichage d'une note avec std::cout.
+std::ostream &operator<<(std::ostream &flux, const Note &note) {
+  return flux << note.valeur_;
+}
+
+namespace litteraux {
+
+// Littéral pour écrire : 15.5_note
+Note operator""_note(long double valeur) {
+  return Note{static_cast<double>(valeur)};
+}
+
+Note operator""_note(unsigned long long valeur) {
+  return Note{static_cast<double>(valeur)};
+}
+
+} // namespace litteraux
 
 } // namespace uin
