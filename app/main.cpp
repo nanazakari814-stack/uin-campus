@@ -5,6 +5,7 @@
 #include <format>
 #include <print>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -42,6 +43,30 @@ void afficherAide() {
   }
 
   return Suite::Continuer;
+}
+
+[[nodiscard]] uin::Matricule
+saisirMatricule(uin::Matricule::Generateur &generateur) {
+  while (true) {
+    const std::string saisie =
+        uin::lireTexte("Matricule (Entrée = attribution automatique) : ");
+
+    if (saisie.empty()) {
+      uin::Matricule attribue = generateur.prochain();
+
+      std::println("Matricule attribué : {}", attribue.texte());
+
+      return attribue;
+    }
+
+    if (uin::Matricule::estValide(saisie)) {
+      return uin::Matricule{saisie};
+    }
+
+    std::println("Format incorrect.");
+    std::println("Format attendu : {}-AAAA-NNN (ex. {}-2026-001)",
+                 uin::Matricule::prefixe, uin::Matricule::prefixe);
+  }
 }
 
 void afficherReleve(const uin::Etudiant &etudiant) {
@@ -82,10 +107,8 @@ void afficherClassement(const uin::Promotion &promotion) {
     return;
   }
 
-  int rang{1};
-
-  for (const uin::Etudiant *etudiant : classement) {
-    std::println("{}. {} ({}) — Moyenne : {:.2f} — Mention : {}", rang++,
+  for (const auto &[rang, etudiant] : classement) {
+    std::println("{}. {} ({}) — Moyenne : {:.2f} — Mention : {}", rang,
                  etudiant->nomComplet(), etudiant->matricule(),
                  uin::arrondir(etudiant->moyenne()),
                  uin::libelle(etudiant->mention()));
@@ -111,6 +134,49 @@ void afficherClassement(const uin::Promotion &promotion) {
                  static_cast<double>(coefficient)};
 }
 
+// TP10 : Planning des examens
+void testerPlanningExamens() {
+  std::println("\n========== PLANNING DES EXAMENS ==========");
+
+  std::vector<uin::Examen> examens;
+
+  const auto tenter = [&examens](std::string code, std::string salle,
+                                 uin::Examen::Creneau creneau) {
+    try {
+      examens.push_back(
+          uin::Examen::planifier(std::move(code), std::move(salle), creneau));
+    } catch (const std::exception &e) {
+      std::println("Refusé : {}", e.what());
+    }
+  };
+
+  tenter("INF201", "Amphi A",
+         {.jour = 1, .debutMinutes = 8 * 60, .dureeMinutes = 120});
+
+  tenter("INF203", "Amphi A",
+         {.jour = 1, .debutMinutes = 9 * 60, .dureeMinutes = 90});
+
+  tenter("MAT201", "Salle 12",
+         {.jour = 1, .debutMinutes = 9 * 60, .dureeMinutes = 90});
+
+  tenter("PHY201", "Salle 12",
+         {.jour = 7, .debutMinutes = 9 * 60, .dureeMinutes = 90});
+
+  tenter("ANG201", "Salle 12",
+         {.jour = 2, .debutMinutes = 18 * 60, .dureeMinutes = 120});
+
+  std::println("\nExamens planifiés : {}", uin::Examen::nombrePlanifies());
+
+  for (std::size_t i = 0; i < examens.size(); ++i) {
+    for (std::size_t j = i + 1; j < examens.size(); ++j) {
+      if (seChevauchent(examens[i], examens[j])) {
+        std::println("Conflit en {} : {} et {}", examens[i].salle(),
+                     examens[i].codeUE(), examens[j].codeUE());
+      }
+    }
+  }
+}
+
 } // namespace
 
 int main(int argc, char *argv[]) {
@@ -133,6 +199,9 @@ int main(int argc, char *argv[]) {
 
     uin::Promotion promotion{nomPromotion};
 
+    // Générateur explicite de matricules pour l'année 2026.
+    uin::Matricule::Generateur generateur{2026};
+
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
 
     std::vector<uin::UE> unitesEnseignement;
@@ -148,8 +217,10 @@ int main(int argc, char *argv[]) {
     for (int i{1}; i <= nbEtudiants; ++i) {
       std::println("\n===== ÉTUDIANT {} / {} =====", i, nbEtudiants);
 
+      uin::Matricule matricule = saisirMatricule(generateur);
+
       uin::Etudiant etudiant{{
-          .matricule = uin::lireTexteNonVide("Matricule : "),
+          .matricule = std::move(matricule),
           .nom = uin::lireTexteNonVide("Nom : "),
           .prenom = uin::lireTexteNonVide("Prénom : "),
       }};
@@ -167,6 +238,8 @@ int main(int argc, char *argv[]) {
         std::println("Étudiant inscrit avec succès.");
       } catch (const std::invalid_argument &e) {
         std::println(stderr, "Inscription refusée : {}", e.what());
+      } catch (const std::length_error &e) {
+        std::println(stderr, "Inscription refusée : {}", e.what());
       }
     }
 
@@ -177,6 +250,8 @@ int main(int argc, char *argv[]) {
     }
 
     afficherClassement(promotion);
+
+    testerPlanningExamens();
 
   } catch (const std::exception &e) {
     std::println(stderr, "Erreur : {}", e.what());

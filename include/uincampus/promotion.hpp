@@ -2,6 +2,7 @@
 
 #include "uincampus/etudiant.hpp"
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -12,6 +13,13 @@ namespace uin {
 /// Invariants : nom non vide ; matricules uniques.
 class Promotion {
 public:
+  static constexpr std::size_t effectifMax = 200;
+
+  struct LigneClassement {
+    int rang;
+    const Etudiant *etudiant;
+  };
+
   /// Construit une promotion.
   /// @throws std::invalid_argument si le nom est vide.
   explicit Promotion(std::string nom);
@@ -26,6 +34,7 @@ public:
 
   /// Inscrit un étudiant.
   /// @throws std::invalid_argument si le matricule est déjà inscrit.
+  /// @throws std::length_error si la promotion est pleine.
   void inscrire(Etudiant etudiant);
 
   [[nodiscard]] bool estInscrit(std::string_view matricule) const;
@@ -34,7 +43,7 @@ public:
 
   [[nodiscard]] Etudiant retirer(std::string_view matricule);
 
-  [[nodiscard]] std::vector<const Etudiant *> classement() const;
+  [[nodiscard]] std::vector<LigneClassement> classement() const;
 
 private:
   std::string nom_;

@@ -1,5 +1,7 @@
 #include "uincampus/promotion.hpp"
 
+#include "uincampus/calculs.hpp"
+
 #include <algorithm>
 #include <format>
 #include <stdexcept>
@@ -20,6 +22,12 @@ Promotion::Promotion(std::string nom) : nom_{std::move(nom)} {
 }
 
 void Promotion::inscrire(Etudiant etudiant) {
+  if (etudiants_.size() >= effectifMax) {
+    throw std::length_error(
+        std::format("La promotion {} a atteint son effectif maximal de {}",
+                    nom_, effectifMax));
+  }
+
   if (estInscrit(etudiant.matricule())) {
     throw std::invalid_argument(
         std::format("Le matricule {} est déjà inscrit", etudiant.matricule()));
@@ -58,21 +66,34 @@ Etudiant Promotion::retirer(std::string_view matricule) {
   return etudiant;
 }
 
-std::vector<const Etudiant *> Promotion::classement() const {
-  std::vector<const Etudiant *> resultat;
+std::vector<Promotion::LigneClassement> Promotion::classement() const {
+  std::vector<const Etudiant *> tries;
+  tries.reserve(etudiants_.size());
 
   for (const Etudiant &etudiant : etudiants_) {
     if (etudiant.aDesResultats()) {
-      resultat.push_back(&etudiant);
+      tries.push_back(&etudiant);
     }
   }
 
-  std::stable_sort(resultat.begin(), resultat.end(),
+  std::stable_sort(tries.begin(), tries.end(),
                    [](const Etudiant *a, const Etudiant *b) {
                      return a->moyenne() > b->moyenne();
                    });
 
-  return resultat;
+  std::vector<LigneClassement> lignes;
+  lignes.reserve(tries.size());
+
+  for (std::size_t i{0}; i < tries.size(); ++i) {
+    const bool exAequo = i > 0 && arrondir(tries[i]->moyenne()) ==
+                                      arrondir(tries[i - 1]->moyenne());
+
+    const int rang = exAequo ? lignes.back().rang : static_cast<int>(i) + 1;
+
+    lignes.push_back(LigneClassement{.rang = rang, .etudiant = tries[i]});
+  }
+
+  return lignes;
 }
 
 } // namespace uin
