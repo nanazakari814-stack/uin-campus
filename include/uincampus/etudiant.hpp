@@ -8,6 +8,7 @@
 
 #include <initializer_list>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace uin {
@@ -31,6 +32,8 @@ public:
   explicit Etudiant(Identite identite);
 
   Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
+
+  [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
 
   [[nodiscard]] const Matricule &matricule() const { return matricule_; }
 

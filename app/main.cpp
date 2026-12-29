@@ -5,6 +5,7 @@
 #include <exception>
 #include <format>
 #include <iostream>
+#include <memory>
 #include <print>
 #include <span>
 #include <stdexcept>
@@ -57,7 +58,6 @@ saisirMatricule(uin::Matricule::Generateur &generateur) {
       uin::Matricule attribue = generateur.prochain();
 
       std::println("Matricule attribué : {}", attribue);
-
       return attribue;
     }
 
@@ -71,7 +71,7 @@ saisirMatricule(uin::Matricule::Generateur &generateur) {
   }
 }
 
-// TP12 : Saisie de l'état civil d'une personne.
+// TP12 : Saisie de l'état civil.
 [[nodiscard]] uin::EtatCivil saisirEtatCivil() {
   return {
       .nom = uin::lireTexteNonVide(" Nom : "),
@@ -79,7 +79,7 @@ saisirMatricule(uin::Matricule::Generateur &generateur) {
   };
 }
 
-// TP12 : Saisie du grade de l'enseignant.
+// TP12 : Saisie du grade.
 [[nodiscard]] uin::Grade saisirGrade() {
   std::println(" 1. Assistant");
   std::println(" 2. Maître-assistant");
@@ -90,15 +90,28 @@ saisirMatricule(uin::Matricule::Generateur &generateur) {
                                  1);
 }
 
-// TP12 : Affichage d'une personne signataire.
+// TP13 : Affichage polymorphe des signataires.
 void afficherSignataire(std::string_view role, const uin::Personne &personne) {
-  std::println("{:<26}{}", role, personne.nomComplet());
+  std::println("{:<26}{} ({})", role, personne.nomComplet(), personne.statut());
 }
 
-// TP12 : Le relevé reçoit maintenant le responsable et l'agent.
+// TP13 : Affichage de l'annuaire polymorphe.
+void afficherAnnuaire(std::span<const uin::Personne *const> personnes) {
+
+  std::println("\n{:=<64}", "");
+  std::println("Annuaire ({} personnes)", personnes.size());
+  std::println("{:=<64}", "");
+
+  for (const uin::Personne *personne : personnes) {
+    std::println("{:<26}{}", personne->statut(), personne->nomComplet());
+  }
+}
+
+// TP12 : Affichage du relevé de notes.
 void afficherReleve(const uin::Etudiant &etudiant,
                     const uin::Enseignant &responsable,
                     const uin::Administratif &agent) {
+
   std::println("\n{:=<72}", "");
   std::println("Relevé de notes — {} ({})", etudiant.nomComplet(),
                etudiant.matricule());
@@ -121,8 +134,10 @@ void afficherReleve(const uin::Etudiant &etudiant,
     const auto &meilleur = etudiant.meilleurResultat();
 
     std::println("Moyenne : {:.2f}", uin::arrondir(etudiant.moyenne()));
+
     std::println("Crédits : {} / {}", etudiant.creditsObtenus(),
                  etudiant.creditsInscrits());
+
     std::println("Mention : {}", etudiant.mention());
 
     std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(),
@@ -130,17 +145,21 @@ void afficherReleve(const uin::Etudiant &etudiant,
   }
 
   std::println("{:-<72}", "");
+
   afficherSignataire("Visa du responsable :", responsable);
   afficherSignataire("Établi par :", agent);
 }
 
-// TP12 : Le classement affiche également le responsable pédagogique.
+// TP12 : Classement des étudiants.
 void afficherClassement(const uin::Promotion &promotion,
                         const uin::Enseignant &responsable) {
+
   std::println("\n{:=<72}", "");
   std::println("CLASSEMENT — {}", promotion.nom());
+
   std::println("Responsable : {} ({})", responsable.nomComplet(),
                responsable.grade());
+
   std::println("{:=<72}", "");
 
   const auto classement = promotion.classement();
@@ -157,6 +176,7 @@ void afficherClassement(const uin::Promotion &promotion,
   }
 }
 
+// Saisie d'une unité d'enseignement.
 [[nodiscard]] uin::UE saisirUE(int numero) {
   std::println("\nUE {}", numero);
 
@@ -176,7 +196,59 @@ void afficherClassement(const uin::Promotion &promotion,
                  static_cast<double>(coefficient)};
 }
 
-// Vérification du littéral personnalisé _note.
+// TP13 : Une UE associée à son mode d'évaluation.
+struct UEPlanifiee {
+  uin::UE ue;
+  std::unique_ptr<uin::ModeEvaluation> evaluation;
+};
+
+// TP13 : Saisie du mode d'évaluation.
+[[nodiscard]] std::unique_ptr<uin::ModeEvaluation> saisirModeEvaluation() {
+
+  std::println("\nMode d'évaluation :");
+  std::println(" 1. Examen seul");
+  std::println(" 2. Contrôle continu + examen");
+  std::println(" 3. Moyenne de devoirs");
+
+  switch (uin::lireEntier(" Choix (1 à 3) : ", 1, 3)) {
+  case 1:
+    return std::make_unique<uin::ExamenSeul>();
+
+  case 2: {
+    const int pourcentage =
+        uin::lireEntier(" Poids du contrôle continu en % (10 à 90) : ", 10, 90);
+
+    return std::make_unique<uin::ControleContinuEtExamen>(pourcentage / 100.0);
+  }
+
+  default: {
+    const int nombre = uin::lireEntier(" Nombre de devoirs (2 à 10) : ", 2, 10);
+
+    return std::make_unique<uin::MoyenneDesDevoirs>(nombre);
+  }
+  }
+}
+
+// TP13 : Saisie des notes et calcul de la note finale.
+[[nodiscard]] uin::Note saisirNoteFinale(const UEPlanifiee &planifiee) {
+
+  const auto &[ue, evaluation] = planifiee;
+
+  std::vector<uin::Note> epreuves;
+  epreuves.reserve(evaluation->nombreEpreuves());
+
+  for (std::size_t k = 0; k < evaluation->nombreEpreuves(); ++k) {
+
+    const std::string message =
+        std::format(" {} — {} : ", ue.code(), evaluation->libelleEpreuve(k));
+
+    epreuves.emplace_back(uin::lireNote(message));
+  }
+
+  return evaluation->noteFinale(epreuves);
+}
+
+// TP11 : Test du littéral personnalisé.
 void testerLitteralNote() {
   using namespace uin::litteraux;
 
@@ -263,7 +335,9 @@ void testerPlanningExamens() {
 } // namespace
 
 int main(int argc, char *argv[]) {
+
   switch (traiterOptions(std::span{argv, static_cast<std::size_t>(argc)})) {
+
   case Suite::Terminer:
     return EXIT_SUCCESS;
 
@@ -299,19 +373,28 @@ int main(int argc, char *argv[]) {
 
     uin::Matricule::Generateur generateur{2026};
 
+    // TP13 : Programme du semestre.
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
 
-    std::vector<uin::UE> unitesEnseignement;
-    unitesEnseignement.reserve(static_cast<std::size_t>(nbUE));
+    std::vector<UEPlanifiee> programme;
+    programme.reserve(static_cast<std::size_t>(nbUE));
 
-    for (int i{1}; i <= nbUE; ++i) {
-      unitesEnseignement.push_back(saisirUE(i));
+    for (int i = 1; i <= nbUE; ++i) {
+      programme.push_back(UEPlanifiee{saisirUE(i), saisirModeEvaluation()});
     }
 
+    std::println("\n===== PROGRAMME DU SEMESTRE =====");
+
+    for (const auto &[ue, evaluation] : programme) {
+      std::println(" {:<8} {:<30} {}", ue.code(), ue.intitule(),
+                   evaluation->description());
+    }
+
+    // Saisie des étudiants.
     const int nbEtudiants =
         uin::lireEntier("Nombre d'étudiants (1 à 200) : ", 1, 200);
 
-    for (int i{1}; i <= nbEtudiants; ++i) {
+    for (int i = 1; i <= nbEtudiants; ++i) {
       std::println("\n===== ÉTUDIANT {} / {} =====", i, nbEtudiants);
 
       uin::Matricule matricule = saisirMatricule(generateur);
@@ -322,12 +405,9 @@ int main(int argc, char *argv[]) {
           .prenom = uin::lireTexteNonVide("Prénom : "),
       }};
 
-      for (const uin::UE &ue : unitesEnseignement) {
-        std::println("\nUE : {} — {}", ue.code(), ue.intitule());
-
-        const double valeurNote = uin::lireNote(" Note : ");
-
-        etudiant.enregistrerResultat(ue, uin::Note{valeurNote});
+      // TP13 : Calcul de la note finale pour chaque UE.
+      for (const UEPlanifiee &planifiee : programme) {
+        etudiant.enregistrerResultat(planifiee.ue, saisirNoteFinale(planifiee));
       }
 
       try {
@@ -342,14 +422,24 @@ int main(int argc, char *argv[]) {
 
     std::println("\nNombre d'étudiants inscrits : {}", promotion.effectif());
 
-    // TP12 : Transmission du responsable et de l'agent aux relevés.
+    // Affichage des relevés.
     for (const uin::Etudiant &etudiant : promotion.etudiants()) {
       afficherReleve(etudiant, responsable, agent);
     }
 
-    // TP12 : Transmission du responsable au classement.
+    // Affichage du classement.
     afficherClassement(promotion, responsable);
 
+    // TP13 : Construction de l'annuaire polymorphe.
+    std::vector<const uin::Personne *> annuaire{&responsable, &agent};
+
+    for (const uin::Etudiant &etudiant : promotion.etudiants()) {
+      annuaire.push_back(&etudiant);
+    }
+
+    afficherAnnuaire(annuaire);
+
+    // Tests des chapitres précédents.
     testerPlanningExamens();
     testerMatrices();
     testerLitteralNote();

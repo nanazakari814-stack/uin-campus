@@ -23,6 +23,8 @@ add_library(uincampus_core
     personne.cpp
     enseignant.cpp
     administratif.cpp
+    notificateur.cpp
+    evaluation.cpp
 )
 
 # Alias de la bibliothèque

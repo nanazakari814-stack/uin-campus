@@ -2,6 +2,7 @@
 
 #include <format>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace uin {
@@ -17,10 +18,14 @@ std::string Personne::nomComplet() const {
 
 void Personne::verifierNonVide(std::string_view valeur,
                                std::string_view description) {
-
   if (valeur.find_first_not_of(" \t") == std::string_view::npos) {
     throw std::invalid_argument(std::format("{} est obligatoire", description));
   }
 }
+
+// Vérifications de la classe Personne au chapitre 13.
+static_assert(std::is_abstract_v<Personne>);
+static_assert(std::has_virtual_destructor_v<Personne>);
+static_assert(!std::is_copy_constructible_v<Personne>);
 
 } // namespace uin
