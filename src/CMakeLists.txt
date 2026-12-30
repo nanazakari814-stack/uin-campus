@@ -25,6 +25,9 @@ add_library(uincampus_core
     administratif.cpp
     notificateur.cpp
     evaluation.cpp
+    filiere.cpp
+    departement.cpp
+    semestre.cpp
 )
 
 # Alias de la bibliothèque

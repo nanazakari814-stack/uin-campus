@@ -1,13 +1,28 @@
 #include "uincampus/ue.hpp"
 
+#include <memory>
 #include <stdexcept>
 #include <utility>
 
+namespace {
+
+const std::shared_ptr<const uin::ModeEvaluation> &examenSeulParDefaut() {
+  static const std::shared_ptr<const uin::ModeEvaluation> mode =
+      std::make_shared<const uin::ExamenSeul>();
+
+  return mode;
+}
+
+} // namespace
+
 namespace uin {
 
-UE::UE(std::string code, std::string intitule, int credits, double coefficient)
+UE::UE(std::string code, std::string intitule, int credits, double coefficient,
+       std::shared_ptr<const ModeEvaluation> evaluation)
     : code_{std::move(code)}, intitule_{std::move(intitule)}, credits_{credits},
-      coefficient_{coefficient} {
+      coefficient_{coefficient},
+      evaluation_{evaluation ? std::move(evaluation) : examenSeulParDefaut()} {
+
   if (code_.empty()) {
     throw std::invalid_argument("UE : le code ne peut pas être vide");
   }

@@ -7,6 +7,7 @@
 #include "uincampus/ue.hpp"
 
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,7 +23,7 @@ struct Identite {
 
 /// Note obtenue par un étudiant dans une UE.
 struct ResultatUE {
-  UE ue;
+  std::shared_ptr<const UE> ue;
   Note note;
 };
 
@@ -37,7 +38,7 @@ public:
 
   [[nodiscard]] const Matricule &matricule() const { return matricule_; }
 
-  void enregistrerResultat(UE ue, Note note);
+  void enregistrerResultat(std::shared_ptr<const UE> ue, Note note);
 
   [[nodiscard]] const std::vector<ResultatUE> &resultats() const {
     return resultats_;
