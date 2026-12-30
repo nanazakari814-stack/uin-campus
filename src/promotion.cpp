@@ -1,6 +1,7 @@
 #include "uincampus/promotion.hpp"
 
 #include "uincampus/calculs.hpp"
+#include "uincampus/erreurs.hpp"
 
 #include <algorithm>
 #include <format>
@@ -23,13 +24,13 @@ Promotion::Promotion(std::string nom) : nom_{std::move(nom)} {
 
 void Promotion::inscrire(Etudiant etudiant) {
   if (etudiants_.size() >= effectifMax) {
-    throw std::length_error(
+    throw CapaciteAtteinte(
         std::format("La promotion {} a atteint son effectif maximal de {}",
                     nom_, effectifMax));
   }
 
   if (estInscrit(etudiant.matricule().texte())) {
-    throw std::invalid_argument(
+    throw ConflitDonnees(
         std::format("Le matricule {} est déjà inscrit", etudiant.matricule()));
   }
 

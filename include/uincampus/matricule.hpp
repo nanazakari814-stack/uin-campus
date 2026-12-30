@@ -25,16 +25,13 @@ public:
   [[nodiscard]] int annee() const;
   [[nodiscard]] int numero() const;
 
-  // Comparaisons entre deux matricules.
   friend auto operator<=>(const Matricule &, const Matricule &) = default;
   friend bool operator==(const Matricule &, const Matricule &) = default;
 
-  // Comparaison directe avec une chaîne de caractères.
   friend bool operator==(const Matricule &m, std::string_view texte) {
     return m.texte_ == texte;
   }
 
-  // Affichage avec std::cout.
   friend std::ostream &operator<<(std::ostream &flux, const Matricule &m);
 
 private:
@@ -45,6 +42,8 @@ class Matricule::Generateur {
 public:
   explicit Generateur(int annee, int dernierNumero = 0);
 
+  /// Génère le prochain matricule.
+  /// @throws CapaciteAtteinte si le numéro maximal est atteint.
   [[nodiscard]] Matricule prochain();
 
   [[nodiscard]] int dernierNumero() const { return dernierNumero_; }
@@ -56,7 +55,6 @@ private:
 
 } // namespace uin
 
-// Permet d'utiliser std::format et std::println avec un matricule.
 template <>
 struct std::formatter<uin::Matricule> : std::formatter<std::string_view> {
   auto format(const uin::Matricule &m, std::format_context &ctx) const {

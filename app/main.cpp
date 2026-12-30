@@ -1,3 +1,4 @@
+#include "uincampus/erreurs.hpp"
 #include "uincampus/uincampus.hpp"
 
 #include <cassert>
@@ -466,8 +467,12 @@ int main(int argc, char *argv[]) {
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
 
     for (int i = 1; i <= nbUE; ++i) {
-      const auto ue = saisirUE(semestre, i);
-      (void)ue;
+      try {
+        const auto ue = saisirUE(semestre, i);
+        (void)ue;
+      } catch (const uin::ConflitDonnees &e) {
+        std::println(stderr, "UE ignorée : {}", e.what());
+      }
     }
 
     afficherSemestre(semestre);
@@ -502,9 +507,7 @@ int main(int argc, char *argv[]) {
         promotion.inscrire(std::move(etudiant));
 
         std::println("Étudiant inscrit avec succès.");
-      } catch (const std::invalid_argument &e) {
-        std::println(stderr, "Inscription refusée : {}", e.what());
-      } catch (const std::length_error &e) {
+      } catch (const uin::ConflitDonnees &e) {
         std::println(stderr, "Inscription refusée : {}", e.what());
       }
     }
@@ -541,8 +544,14 @@ int main(int argc, char *argv[]) {
     testerMatrices();
     testerLitteralNote();
 
-  } catch (const std::exception &e) {
+  } catch (const uin::SaisieInterrompue &e) {
+    std::println(stderr, "\n{}", e.what());
+    return 2;
+  } catch (const uin::ErreurUIN &e) {
     std::println(stderr, "Erreur : {}", e.what());
+    return EXIT_FAILURE;
+  } catch (const std::exception &e) {
+    std::println(stderr, "Erreur inattendue : {}", e.what());
     return EXIT_FAILURE;
   }
 

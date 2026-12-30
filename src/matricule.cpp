@@ -1,4 +1,5 @@
 #include "uincampus/matricule.hpp"
+#include "uincampus/erreurs.hpp"
 
 #include <format>
 #include <ostream>
@@ -11,9 +12,11 @@ namespace {
 
 int versEntier(std::string_view chiffres) {
   int valeur{0};
+
   for (char c : chiffres) {
     valeur = valeur * 10 + (c - '0');
   }
+
   return valeur;
 }
 
@@ -43,9 +46,9 @@ bool Matricule::estValide(std::string_view texte) {
 
 Matricule::Matricule(std::string texte) : texte_{std::move(texte)} {
   if (!estValide(texte_)) {
-    throw std::invalid_argument(std::format(
-        "Matricule invalide : « {} » (format attendu : {}-AAAA-NNN)", texte_,
-        prefixe));
+    throw std::invalid_argument(std::format("Matricule invalide : « {} » "
+                                            "(format attendu : {}-AAAA-NNN)",
+                                            texte_, prefixe));
   }
 }
 
@@ -59,6 +62,7 @@ int Matricule::numero() const {
 
 Matricule::Generateur::Generateur(int annee, int dernierNumero)
     : annee_{annee}, dernierNumero_{dernierNumero} {
+
   if (annee_ < 1000 || annee_ > 9999) {
     throw std::invalid_argument(
         std::format("Générateur : année invalide ({})", annee_));
@@ -72,14 +76,16 @@ Matricule::Generateur::Generateur(int annee, int dernierNumero)
 
 Matricule Matricule::Generateur::prochain() {
   if (dernierNumero_ >= numeroMax) {
-    throw std::length_error(std::format(
+    throw CapaciteAtteinte(std::format(
         "Plus aucun numéro de matricule disponible pour {}", annee_));
   }
 
+  Matricule m{
+      std::format("{}-{:04}-{:03}", prefixe, annee_, dernierNumero_ + 1)};
+
   ++dernierNumero_;
 
-  return Matricule{
-      std::format("{}-{:04}-{:03}", prefixe, annee_, dernierNumero_)};
+  return m;
 }
 
 // Affichage d'un matricule avec std::cout.

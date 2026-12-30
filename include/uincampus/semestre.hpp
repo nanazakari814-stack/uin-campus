@@ -16,6 +16,8 @@ public:
 
   [[nodiscard]] const std::string &libelle() const { return libelle_; }
 
+  /// Ajoute une UE au semestre.
+  /// @throws ConflitDonnees si le code de l'UE existe déjà.
   std::shared_ptr<const UE> ajouterUE(UE ue);
 
   [[nodiscard]] std::shared_ptr<const UE> chercher(std::string_view code) const;

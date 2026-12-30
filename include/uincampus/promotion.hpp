@@ -33,14 +33,16 @@ public:
   }
 
   /// Inscrit un étudiant.
-  /// @throws std::invalid_argument si le matricule est déjà inscrit.
-  /// @throws std::length_error si la promotion est pleine.
+  /// @throws ConflitDonnees si le matricule existe déjà.
+  /// @throws CapaciteAtteinte si la promotion est pleine.
   void inscrire(Etudiant etudiant);
 
   [[nodiscard]] bool estInscrit(std::string_view matricule) const;
 
   [[nodiscard]] const Etudiant *chercher(std::string_view matricule) const;
 
+  /// Retire un étudiant.
+  /// @throws std::out_of_range si l'étudiant est introuvable.
   [[nodiscard]] Etudiant retirer(std::string_view matricule);
 
   [[nodiscard]] std::vector<LigneClassement> classement() const;

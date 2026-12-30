@@ -3,8 +3,10 @@
 #include "uincampus/regles.hpp"
 
 #include <compare>
+#include <expected>
 #include <format>
 #include <iosfwd>
+#include <string>
 
 namespace uin {
 
@@ -14,6 +16,8 @@ class Note {
 public:
   explicit Note(double valeur);
 
+  [[nodiscard]] static std::expected<Note, std::string> essayer(double valeur);
+
   [[nodiscard]] static Note depuisBareme(double valeur, double bareme);
 
   [[nodiscard]] double valeur() const { return valeur_; }
@@ -22,10 +26,8 @@ public:
 
   [[nodiscard]] Mention mention() const { return mentionPour(valeur_); }
 
-  // Comparaisons automatiques entre deux notes.
   friend auto operator<=>(const Note &, const Note &) = default;
 
-  // Affichage avec std::cout.
   friend std::ostream &operator<<(std::ostream &flux, const Note &note);
 
 private:
@@ -35,6 +37,7 @@ private:
 namespace litteraux {
 
 [[nodiscard]] Note operator""_note(long double valeur);
+
 [[nodiscard]] Note operator""_note(unsigned long long valeur);
 
 } // namespace litteraux

@@ -28,6 +28,7 @@ add_library(uincampus_core
     filiere.cpp
     departement.cpp
     semestre.cpp
+    import_notes.cpp
 )
 
 # Alias de la bibliothèque
