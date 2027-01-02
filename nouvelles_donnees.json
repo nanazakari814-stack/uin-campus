@@ -1,0 +1,81 @@
+{
+  "agent": {
+    "fonction": "secretaire",
+    "nom": "sgy",
+    "prenom": "sgy",
+    "service": "Scolarité"
+  },
+  "exporteLe": "2027-01-02T08:28:41Z",
+  "format": "uin-campus",
+  "generateurMatricules": {
+    "annee": 2026,
+    "dernierNumero": 2
+  },
+  "promotion": {
+    "etudiants": [
+      {
+        "matricule": "UIN-2026-001",
+        "nom": "ytjju",
+        "prenom": "vhtg",
+        "resultats": [
+          {
+            "note": 14.1,
+            "ue": "inf201"
+          },
+          {
+            "note": 14.3,
+            "ue": "inf202"
+          }
+        ]
+      },
+      {
+        "matricule": "UIN-2026-002",
+        "nom": "tyju",
+        "prenom": "crht",
+        "resultats": [
+          {
+            "note": 14.1,
+            "ue": "inf201"
+          },
+          {
+            "note": 16.7,
+            "ue": "inf202"
+          }
+        ]
+      }
+    ],
+    "nom": "G8"
+  },
+  "responsable": {
+    "grade": 3,
+    "nom": "bfh",
+    "prenom": "btbt",
+    "specialite": "enseignant"
+  },
+  "semestre": {
+    "libelle": "S2",
+    "ues": [
+      {
+        "code": "inf201",
+        "coefficient": 5.0,
+        "credits": 2,
+        "evaluation": {
+          "poidsControleContinu": 0.3,
+          "type": "controle-continu-examen"
+        },
+        "intitule": "progra"
+      },
+      {
+        "code": "inf202",
+        "coefficient": 2.0,
+        "credits": 4,
+        "evaluation": {
+          "poidsControleContinu": 0.3,
+          "type": "controle-continu-examen"
+        },
+        "intitule": "algo"
+      }
+    ]
+  },
+  "version": 1
+}

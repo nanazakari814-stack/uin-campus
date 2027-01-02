@@ -29,6 +29,8 @@ add_library(uincampus_core
     departement.cpp
     semestre.cpp
     import_notes.cpp
+    notes_csv.cpp
+    persistence.cpp
 )
 
 # Alias de la bibliothèque
@@ -45,5 +47,8 @@ target_include_directories(uincampus_core
 target_link_libraries(uincampus_core
     PUBLIC
         uincampus_options
+    PRIVATE
+        nlohmann_json::nlohmann_json
 )
+
 

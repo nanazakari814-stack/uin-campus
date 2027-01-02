@@ -25,6 +25,16 @@ public:
   SaisieInterrompue() : ErreurUIN{"Saisie interrompue : fin de l'entrée"} {}
 };
 
+class FormatInvalide final : public ErreurUIN {
+public:
+  using ErreurUIN::ErreurUIN;
+};
+
+class ErreurFichier final : public ErreurUIN {
+public:
+  using ErreurUIN::ErreurUIN;
+};
+
 static_assert(std::is_nothrow_copy_constructible_v<ConflitDonnees>);
 static_assert(std::is_nothrow_copy_constructible_v<SaisieInterrompue>);
 

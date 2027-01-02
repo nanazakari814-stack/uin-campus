@@ -1,0 +1,81 @@
+{
+  "agent": {
+    "fonction": "secretaire",
+    "nom": "thbg",
+    "prenom": "etgg",
+    "service": "Scolarité"
+  },
+  "exporteLe": "2027-01-02T08:24:05Z",
+  "format": "uin-campus",
+  "generateurMatricules": {
+    "annee": 2026,
+    "dernierNumero": 2
+  },
+  "promotion": {
+    "etudiants": [
+      {
+        "matricule": "UIN-2026-001",
+        "nom": "ibrahim",
+        "prenom": "amadou",
+        "resultats": [
+          {
+            "note": 14.299999999999999,
+            "ue": "inf201"
+          },
+          {
+            "note": 13.2,
+            "ue": "inf202"
+          }
+        ]
+      },
+      {
+        "matricule": "UIN-2026-002",
+        "nom": "moussa",
+        "prenom": "fatima",
+        "resultats": [
+          {
+            "note": 12.7,
+            "ue": "inf201"
+          },
+          {
+            "note": 15.399999999999999,
+            "ue": "inf202"
+          }
+        ]
+      }
+    ],
+    "nom": "G8"
+  },
+  "responsable": {
+    "grade": 3,
+    "nom": "ergr",
+    "prenom": "dbggt",
+    "specialite": "enseignant"
+  },
+  "semestre": {
+    "libelle": "semestre3",
+    "ues": [
+      {
+        "code": "inf201",
+        "coefficient": 4.0,
+        "credits": 5,
+        "evaluation": {
+          "poidsControleContinu": 0.3,
+          "type": "controle-continu-examen"
+        },
+        "intitule": "progra"
+      },
+      {
+        "code": "inf202",
+        "coefficient": 3.0,
+        "credits": 4,
+        "evaluation": {
+          "poidsControleContinu": 0.3,
+          "type": "controle-continu-examen"
+        },
+        "intitule": "bases de donnees"
+      }
+    ]
+  },
+  "version": 1
+}

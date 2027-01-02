@@ -34,6 +34,16 @@ if(UIN_ACTIVER_SANITIZERS AND NOT MSVC)
     )
 endif()
 
+# Bibliothèque JSON
+include(FetchContent)
+
+FetchContent_Declare(json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    SYSTEM
+)
+
+FetchContent_MakeAvailable(json)
+
 # Sous-projets
 add_subdirectory(src)
 add_subdirectory(app)
@@ -89,3 +99,6 @@ add_test(
     NAME test_import_notes
     COMMAND test_import_notes
 )
+add_executable(test_notes_csv tests/test_notes_csv.cpp)
+target_link_libraries(test_notes_csv PRIVATE uin::core)
+add_test(NAME test_notes_csv COMMAND test_notes_csv)

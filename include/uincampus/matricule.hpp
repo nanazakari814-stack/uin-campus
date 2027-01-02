@@ -47,6 +47,7 @@ public:
   [[nodiscard]] Matricule prochain();
 
   [[nodiscard]] int dernierNumero() const { return dernierNumero_; }
+  [[nodiscard]] int annee() const { return annee_; }
 
 private:
   int annee_;

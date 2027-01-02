@@ -11,6 +11,20 @@
 
 namespace uin {
 
+/// Nature d'un mode d'évaluation.
+enum class TypeEvaluation {
+  ExamenSeul,
+  ControleContinuEtExamen,
+  MoyenneDesDevoirs
+};
+
+/// Description complète d'un mode d'évaluation.
+struct ParametresEvaluation {
+  TypeEvaluation type{TypeEvaluation::ExamenSeul};
+  double poidsControleContinu{0.4};
+  int nombreDevoirs{2};
+};
+
 class ModeEvaluation {
 public:
   virtual ~ModeEvaluation() = default;
@@ -24,6 +38,8 @@ public:
   [[nodiscard]] virtual std::string description() const = 0;
 
   [[nodiscard]] virtual std::unique_ptr<ModeEvaluation> cloner() const = 0;
+
+  [[nodiscard]] virtual ParametresEvaluation parametres() const = 0;
 
 protected:
   ModeEvaluation() = default;
@@ -49,6 +65,10 @@ public:
 
   [[nodiscard]] std::unique_ptr<ModeEvaluation> cloner() const override;
 
+  [[nodiscard]] ParametresEvaluation parametres() const override {
+    return {.type = TypeEvaluation::ExamenSeul};
+  }
+
 private:
   [[nodiscard]] double calculer(std::span<const Note> epreuves) const override;
 
@@ -68,6 +88,11 @@ public:
   [[nodiscard]] std::string description() const override;
 
   [[nodiscard]] std::unique_ptr<ModeEvaluation> cloner() const override;
+
+  [[nodiscard]] ParametresEvaluation parametres() const override {
+    return {.type = TypeEvaluation::ControleContinuEtExamen,
+            .poidsControleContinu = poidsControleContinu_};
+  }
 
 private:
   [[nodiscard]] double calculer(std::span<const Note> epreuves) const override;
@@ -92,6 +117,11 @@ public:
 
   [[nodiscard]] std::unique_ptr<ModeEvaluation> cloner() const override;
 
+  [[nodiscard]] ParametresEvaluation parametres() const override {
+    return {.type = TypeEvaluation::MoyenneDesDevoirs,
+            .nombreDevoirs = static_cast<int>(nombreDevoirs_)};
+  }
+
 private:
   [[nodiscard]] double calculer(std::span<const Note> epreuves) const override;
 
@@ -99,5 +129,9 @@ private:
 
   std::size_t nombreDevoirs_;
 };
+
+/// Fabrique : reconstruit un mode d'évaluation à partir de ses paramètres.
+[[nodiscard]] std::unique_ptr<ModeEvaluation>
+creerModeEvaluation(const ParametresEvaluation &p);
 
 } // namespace uin
